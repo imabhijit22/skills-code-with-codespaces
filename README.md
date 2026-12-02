@@ -1,42 +1,136 @@
-My Training and Onboarding Management Portal is now ready for a demo and technical code review with my manager.
 
-I developed this application with your assistance, but I am a beginner in full-stack development. I need to understand the actual implementation thoroughly so that I can independently explain, debug and modify the code.
+import { useState } from "react";
 
-Act as my senior full-stack developer and technical mentor.
+// Initial list of books
+const initialBooks = [
+    { id: 1, title: "Dune", author: "Frank Herbert", favorite: false },
+    { id: 2, title: "1984", author: "George Orwell", favorite: false },
+    { id: 3, title: "The Hobbit", author: "J.R.R. Tolkien", favorite: false }
+];
 
-Inspect the existing project files available to you. Do not assume that previously generated code is identical to my current implementation. If a file is inaccessible, tell me which file I should open or provide within this approved office environment.
+// Main application component
+function App() {
 
-Do not create a new project, modify existing code or introduce new features.
+    // State for storing the list of books
+    const [books, setBooks] = useState(initialBooks);
 
-Prepare a structured walkthrough covering:
+    // State for storing input values
+    const [title, setTitle] = useState("");
+    const [author, setAuthor] = useState("");
 
-1. Complete project architecture.
-2. Technology stack and the purpose of each dependency.
-3. Folder structure and responsibility of every important file.
-4. Frontend components, React hooks, state management, routing and API services.
-5. Backend endpoints, functions, classes, decorators, validation and business logic.
-6. MongoDB collections, document structures, relationships and CRUD operations.
-7. JWT authentication, password hashing and role-based authorization.
-8. Complete request-response lifecycle for each major feature.
-9. Environment configuration and application startup process.
-10. Error handling and security implementation.
-11. Backend and frontend testing.
-12. Existing limitations, incomplete features and potential bugs.
+    // Function to toggle the favorite status of a book
+    function toggleFavorite(id) {
 
-For every important file, explain:
+        // Update the selected book using its ID
+        setBooks(previousBooks =>
+            previousBooks.map(book => {
+                if (book.id === id) {
+                    return {
+                        ...book,
+                        favorite: !book.favorite
+                    };
+                }
 
-- Why the file exists.
-- What each import does.
-- What each important function or class does.
-- Why the particular implementation was chosen.
-- How it communicates with other files.
-- What would happen if important lines were removed or modified.
-- Potential questions my manager could ask about that file, with answers.
+                return book;
+            })
+        );
+    }
 
-Explain everything in beginner-friendly language without skipping technical details.
+    // Calculate the total number of favorite books
+    const favoriteCount = books.filter(book => book.favorite).length;
 
-After completing the walkthrough, conduct a mock technical code review, including conceptual questions, code-based questions, scenario-based questions, debugging questions and small live coding modifications.
+    // Function to add a new book
+    function addBook() {
 
-Clearly distinguish between features that are actually implemented, features that are partially implemented and features that are missing.
+        // Check if either input field is empty
+        if (title.trim() === "" || author.trim() === "") {
+            alert("Please enter the book title and author.");
+            return;
+        }
 
-Start with the project architecture and folder structure. Proceed module by module without asking unnecessary clarifying questions.
+        // Add the new book to the existing list
+        setBooks(previousBooks => {
+            const newBook = {
+                id: previousBooks.length + 1,
+                title: title.trim(),
+                author: author.trim(),
+                favorite: false
+            };
+
+            return [...previousBooks, newBook];
+        });
+
+        // Clear the input fields
+        setTitle("");
+        setAuthor("");
+    }
+
+    // Render the main application
+    return (
+        <div>
+            <h1>Book Tracker</h1>
+
+            {/* Display the favorite counter */}
+            <h3>{favoriteCount} books favorited</h3>
+
+            {/* Input field for the book title */}
+            <input
+                type="text"
+                placeholder="Enter book title"
+                value={title}
+                onChange={event => setTitle(event.target.value)}
+            />
+
+            {/* Input field for the author name */}
+            <input
+                type="text"
+                placeholder="Enter author name"
+                value={author}
+                onChange={event => setAuthor(event.target.value)}
+            />
+
+            {/* Button to add a new book */}
+            <button onClick={addBook}>Add Book</button>
+
+            <hr />
+
+            {/* Display all books using the BookCard component */}
+            {
+                books.map(book => (
+                    <BookCard
+                        key={book.id}
+                        book={book}
+                        onToggleFavorite={toggleFavorite}
+                    />
+                ))
+            }
+        </div>
+    );
+}
+
+// Reusable component for displaying individual books
+function BookCard({ book, onToggleFavorite }) {
+
+    // Render the book details
+    return (
+        <div>
+            {/* Display the title and favorite star */}
+            <h2>
+                {book.title} {book.favorite && "⭐"}
+            </h2>
+
+            {/* Display the author name */}
+            <p>{book.author}</p>
+
+            {/* Toggle favorite status when clicked */}
+            <button onClick={() => onToggleFavorite(book.id)}>
+                Favorite
+            </button>
+
+            <hr />
+        </div>
+    );
+}
+
+// Export the main App component
+export default App;
